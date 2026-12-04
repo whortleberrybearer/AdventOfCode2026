@@ -14,9 +14,17 @@ for (int y = 0; y < input.Length - 1; y++)
                     break;
                 }
 
-                if ((input[y + i][x + i] == '#') && (input[y + i][x] == '#') && (input[y][x + i] == '#'))
+                for (int j = 0; j < input.Length - y; j++)
                 {
-                    result += 1;
+                    if ((x - j < 0) || (y + i + j >= input.Length) || (x + i - j < 0))
+                    {
+                        break;
+                    }
+
+                    if ((input[y + j][x + i] == '#') && (input[y + i][x - j] == '#') && (input[y + i + j][x + i - j] == '#'))
+                    {
+                        result += 1;
+                    }
                 }
             }
         }
