@@ -18,33 +18,47 @@ foreach (var group in groups)
     }
 
 
-    var sequences = colours.Select(c => c.ToString()).ToList();
+    var sequences = new List<string>() { "" };
 
-    for (var x = 1; x < group.Key.Length; x++)
+    for (var x = 0; x < group.Key.Length; x++)
     {
-        var sequence = group.Key.Substring(0, x);
+        var c = group.Key[x];
 
-        var repeat = group.Key.Length / sequence.Length;
-        var newSequence = string.Concat(Enumerable.Repeat(sequence, repeat + 1));
-
-        var valid = true;
-
-        for (var i = x; i < group.Key.Length; i++)
+        if (c == '?')
         {
-            if ((group.Key[i] != '?') && (group.Key[i] != newSequence[i]))
-            {
-                valid = false;
-                break;
-            }
+            sequences = sequences.SelectMany(s => colours.Select(c => s + c)).ToList();
+        }
+        else
+        {
+            sequences = sequences.Select(s => s + c).ToList();
         }
 
-        if (valid)
+        foreach (var sequence in sequences)
         {
-            Console.WriteLine($"{group.Key} = {sequence} * {group.Count()}");
 
-            result += sequence.Length * group.Count();
+            var repeat = group.Key.Length / sequence.Length;
+            var newSequence = string.Concat(Enumerable.Repeat(sequence, repeat + 1));
 
-            break;
+            var valid = true;
+
+            for (var i = x + 1; i < group.Key.Length; i++)
+            {
+                if ((group.Key[i] != '?') && (group.Key[i] != newSequence[i]))
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (valid)
+            {
+                Console.WriteLine($"{group.Key} = {sequence} * {group.Count()}");
+
+                result += sequence.Length * group.Count();
+
+                x = group.Key.Length;
+                break;
+            }
         }
     }
 }
