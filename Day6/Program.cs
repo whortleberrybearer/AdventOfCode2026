@@ -28,4 +28,23 @@ foreach (var line in input)
     }
 }
 
+do
+{
+    var ooo = lights.OrderBy(l => l.Value.Count).ToArray();
+    var edges = lights.OrderBy(l => l.Value.Count).TakeWhile(o => o.Value.Count <= 2);
+
+    foreach (var edge in edges)
+    {
+        lights.Remove(edge.Key);
+
+        foreach (var link in edge.Value)
+        {
+            lights[link].Remove(edge.Key);
+        }
+    }
+}
+while (lights.Count > 5);
+
+result = lights.OrderBy(l => l.Value.Count).Last().Key;
+
 Console.WriteLine(result);
