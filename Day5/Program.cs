@@ -1,80 +1,86 @@
 ﻿var input = string.Concat(File.ReadAllLines("Input.txt")).Replace("[", string.Empty).Replace("]", string.Empty).Split(' ');
 var result = 0;
 
-var options = new List<string[]>();
+var combinations = new List<string>() { "0" };
+var newCombinations = new Queue<string>();
+newCombinations.Enqueue("0");
 
-for (int i = 0; i < input.Length; i++)
+while (newCombinations.Any())
 {
-    for (int j = 0; j < input.Length; j++)
+    var combination = newCombinations.Dequeue();
+
+    foreach (var button in input)
     {
-        for (int k = 0; k < input.Length; k++)
+        var newCombination = PressButton(button, combination);
+
+        if (newCombination.Length > 4)
         {
-            options.Add(new string[] { input[i], input[j], input[k] });
+            continue;
+        }
+
+        if (!combinations.Contains(newCombination))
+        {
+            combinations.Add(newCombination);
+
+            newCombinations.Enqueue(newCombination);
         }
     }
 }
 
-var combinations = new Dictionary<string, string[]>();
-
-foreach (var option in options)
-{
-    var total = "0";
-
-    for (int i = 0; i < option.Length; i++)
-    {
-        if (int.TryParse(option[i], out var number))
-        {
-            if (total == "0")
-            {
-                total = number.ToString();
-            }
-            else
-            {
-                total += number.ToString();
-            }
-        }
-        else if (option[i].StartsWith("*"))
-        {
-            if (total != "0")
-            {
-                var multiplier = int.Parse(option[i].Replace("*", string.Empty));
-
-                total = (int.Parse(total) * multiplier).ToString();
-            }
-        }
-        else if (option[i].StartsWith("/"))
-        {
-            if (total != "0")
-            {
-                var divisor = int.Parse(option[i].Replace("/", string.Empty));
-
-                total = (int.Parse(total) / divisor).ToString();
-            }
-        }
-        else if (option[i].Contains("->"))
-        {
-            var split = option[i].Split("->");
-
-            total = total.Replace(split[0], split[1]);
-        }
-        else if (option[i].Equals("oct"))
-        {
-            total = Convert.ToString(int.Parse(total), 8);
-        }
-        else if (option[i].Equals("bksp"))
-        {
-            total = total.Substring(0, total.Length - 1);
-
-            if (total == string.Empty)
-            {
-                total = "0";
-            }
-        }
-    }
-
-    combinations[total] = option;
-}
-
-result = combinations.Keys.Sum(k => int.Parse(k));
+result = combinations.Sum(c => int.Parse(c));
 
 Console.WriteLine(result);
+
+static string PressButton(string button, string total)
+{
+    if (int.TryParse(button, out var number))
+    {
+        if (total == "0")
+        {
+            total = number.ToString();
+        }
+        else
+        {
+            total += number.ToString();
+        }
+    }
+    else if (button.StartsWith("*"))
+    {
+        if (total != "0")
+        {
+            var multiplier = int.Parse(button.Replace("*", string.Empty));
+
+            total = (int.Parse(total) * multiplier).ToString();
+        }
+    }
+    else if (button.StartsWith("/"))
+    {
+        if (total != "0")
+        {
+            var divisor = int.Parse(button.Replace("/", string.Empty));
+
+            total = (int.Parse(total) / divisor).ToString();
+        }
+    }
+    else if (button.Contains("->"))
+    {
+        var split = button.Split("->");
+
+        total = total.Replace(split[0], split[1]);
+    }
+    else if (button.Equals("oct"))
+    {
+        total = Convert.ToString(int.Parse(total), 8);
+    }
+    else if (button.Equals("bksp"))
+    {
+        total = total.Substring(0, total.Length - 1);
+
+        if (total == string.Empty)
+        {
+            total = "0";
+        }
+    }
+
+    return total;
+}
