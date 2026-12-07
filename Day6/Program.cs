@@ -30,16 +30,20 @@ foreach (var line in input)
 
 do
 {
-    var ooo = lights.OrderBy(l => l.Value.Count).ToArray();
-    var edges = lights.OrderBy(l => l.Value.Count).TakeWhile(o => o.Value.Count <= 2);
+    var corners = lights.Where(o => o.Value.Count == 2).ToArray();
 
-    foreach (var edge in edges)
+    foreach (var corner in corners)
     {
-        lights.Remove(edge.Key);
+        lights.Remove(corner.Key);
 
-        foreach (var link in edge.Value)
+        foreach (var link in corner.Value)
         {
-            lights[link].Remove(edge.Key);
+            lights[link].Remove(corner.Key);
+
+            if (lights[link].Count == 1)
+            {
+                var sss = 0;
+            }
         }
     }
 }
