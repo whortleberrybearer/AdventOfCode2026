@@ -20,9 +20,9 @@ foreach (var group in groups)
 
     var sequences = new List<string>() { "" };
 
-    for (var x = 0; x < group.Key.Length; x++)
+    for (var i = 0; i < group.Key.Length; i++)
     {
-        var c = group.Key[x];
+        var c = group.Key[i];
 
         if (c == '?')
         {
@@ -41,9 +41,9 @@ foreach (var group in groups)
 
             var valid = true;
 
-            for (var i = x + 1; i < group.Key.Length; i++)
+            for (var j = i + 1; j < group.Key.Length; j++)
             {
-                if ((group.Key[i] != '?') && (group.Key[i] != newSequence[i]))
+                if ((group.Key[j] != '?') && (group.Key[j] != newSequence[j]))
                 {
                     valid = false;
                     break;
@@ -56,7 +56,7 @@ foreach (var group in groups)
 
                 result += sequence.Length * group.Count();
 
-                x = group.Key.Length;
+                i = group.Key.Length;
                 break;
             }
         }
@@ -64,43 +64,3 @@ foreach (var group in groups)
 }
 
 Console.WriteLine(result);
-
-
-static string ReplaceAt(string input, int index, char newChar)
-{
-    var chars = input.ToCharArray();
-    chars[index] = newChar;
-
-    return new string(chars);
-}
-
-
-
-
-
-////foreach (var sequence in sequences.ToArray())
-////{
-////    var repeat = group.Key.Length / sequence.Length;
-////    var newSequence = string.Concat(Enumerable.Repeat(sequence, repeat));
-////    var valid = true;
-
-////    for (var i = 0; i < group.Key.Length; i++)
-////    {
-////        if ((group.Key[i] != '?') && (group.Key[i] != newSequence[i]))
-////        {
-////            valid = false;
-////            break;
-////        }
-////    }
-
-////    if (!valid)
-////    {
-////        sequences.Remove(sequence);
-////        continue;
-////    }
-////    ;
-
-////    var index = group.Key.IndexOf('?', sequence.Length);
-
-////    sequences.AddRange(colours.Select(c => ReplaceAt(sequence, index, c)));
-////}
