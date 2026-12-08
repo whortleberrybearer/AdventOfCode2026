@@ -12,7 +12,11 @@ var result = FindLocation(input, "SHOVEL", new Dictionary<string, (int, int)>())
     {
         Match match = Regex.Match(line, @"(?<item>\w+) is at (?<x>\d+),(?<y>\d+)");
 
-        return items[match.Groups["item"].Value] = (int.Parse(match.Groups["x"].Value), int.Parse(match.Groups["y"].Value));
+        var location = (int.Parse(match.Groups["x"].Value), int.Parse(match.Groups["y"].Value));
+
+        Console.WriteLine($"{match.Groups["item"].Value} = {location.Item1},{location.Item2}");
+
+        return items[match.Groups["item"].Value] = location;
     }
     else if (line.Contains(" is between "))
     {
@@ -28,7 +32,11 @@ var result = FindLocation(input, "SHOVEL", new Dictionary<string, (int, int)>())
             to = FindLocation(lines, match.Groups["toItem"].Value, items);
         }
 
-        return items[match.Groups["item"].Value] = ((from.Item1 + to.Item1) / 2, (from.Item2 + to.Item2) / 2);
+        var location = ((from.Item1 + to.Item1) / 2, (from.Item2 + to.Item2) / 2);
+
+        Console.WriteLine($"{match.Groups["item"].Value} = {location.Item1},{location.Item2}");
+
+        return items[match.Groups["item"].Value] = location;
     }
     else if (line.Contains(" is "))
     {
@@ -39,7 +47,11 @@ var result = FindLocation(input, "SHOVEL", new Dictionary<string, (int, int)>())
             origin = FindLocation(lines, match.Groups["origin"].Value, items);
         }
 
-        return items[match.Groups["item"].Value] = (origin.Item1 + int.Parse(match.Groups["x"].Value), origin.Item2 + int.Parse(match.Groups["y"].Value));
+        var location = (origin.Item1 + int.Parse(match.Groups["x"].Value), origin.Item2 + int.Parse(match.Groups["y"].Value));
+
+        Console.WriteLine($"{match.Groups["item"].Value} = {location.Item1},{location.Item2}");
+
+        return items[match.Groups["item"].Value] = location;
     }
 
     throw new Exception();
