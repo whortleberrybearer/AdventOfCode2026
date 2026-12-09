@@ -1,4 +1,6 @@
-﻿var input = File.ReadAllLines("Input.txt");
+﻿using System.Drawing;
+
+var input = File.ReadAllLines("Input.txt");
 var result = 0;
 
 var grid = new char[input.Length][];
@@ -8,12 +10,10 @@ for (var y = 0; y < input.Length; y++)
     grid[y] = input[y].ToCharArray();
 }
 
-for (var y = 0;  y < input.Length; y++)
+for (var y = 0;  y < grid.Length; y++)
 {
-    for (var x = 0; x < input[y].Length; x++)
+    for (var x = 0; x < grid[y].Length; x++)
     {
-        grid[y][x] = input[y][x];
-
         if (grid[y][x] == '.')
         {
             if (!CanGoUp(y, x))
@@ -70,7 +70,6 @@ for (var x = 0; x < input[0].Length; x++)
     }
 }
 
-
 for (var y = 0; y < grid.Length; y++)
 {
     for (var x = 0; x < grid[y].Length; x++)
@@ -81,6 +80,26 @@ for (var y = 0; y < grid.Length; y++)
     Console.WriteLine();
 }
 
+for (var y = 0; y < input.Length; y++)
+{
+    for (var x = 0; x < grid[y].Length; x++)
+    {
+        if (!new[] { '.', '#' }.Contains(grid[y][x]))
+        {
+            var factor = 1 + (y) + (x * 1000);
+
+            result += factor * grid[y][x] switch
+            {
+                '|' => 2,
+                '-' => 3,
+                'F' => 5,
+                '7' => 7,
+                'L' => 11,
+                'J' => 13,
+            };
+        }
+    }
+}
 
 Console.WriteLine(result);
 
@@ -93,7 +112,7 @@ bool CanGoUp(int y, int x)
     {
         return false;
     }
-    else if (new[] { '#', 'L', 'J' }.Contains(grid[y - 1][x]))
+    else if (new[] { '#', 'L', 'J', '-' }.Contains(grid[y - 1][x]))
     {
         return false;
     }
@@ -107,7 +126,7 @@ bool CanGoDown(int y, int x)
     {
         return false;
     }
-    else if (new[] { '#', 'F', '7' }.Contains(grid[y + 1][x]))
+    else if (new[] { '#', 'F', '7', '-' }.Contains(grid[y + 1][x]))
     {
         return false;
     }
@@ -121,7 +140,7 @@ bool CanGoLeft(int y, int x)
     {
         return false;
     }
-    else if (new[] { '#', 'J', '7' }.Contains(grid[y][x - 1]))
+    else if (new[] { '#', 'J', '7', '|' }.Contains(grid[y][x - 1]))
     {
         return false;
     }
@@ -135,7 +154,7 @@ bool CanGoRight(int y, int x)
     {
         return false;
     }
-    else if (new[] { '#', 'F', 'L' }.Contains(grid[y][x + 1]))
+    else if (new[] { '#', 'F', 'L', '|' }.Contains(grid[y][x + 1]))
     {
         return false;
     }
