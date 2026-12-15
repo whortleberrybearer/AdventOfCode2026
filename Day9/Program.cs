@@ -1,7 +1,7 @@
 ﻿using System.Drawing;
 
 var input = File.ReadAllLines("Input.txt");
-var result = 0;
+var result = 0L;
 
 var grid = new char[input.Length][];
 
@@ -10,37 +10,68 @@ for (var y = 0; y < input.Length; y++)
     grid[y] = input[y].ToCharArray();
 }
 
-for (var y = 0;  y < grid.Length; y++)
+var scan = false;
+
+do
 {
-    for (var x = 0; x < grid[y].Length; x++)
+    scan = false;
+
+    for (var y = 0; y < grid.Length; y++)
     {
-        if (grid[y][x] == '.')
+        for (var x = 0; x < grid[y].Length; x++)
         {
-            if (!CanGoUp(y, x))
+            if (grid[y][x] == '.')
             {
-                if (!CanGoLeft(y, x))
+                var canGoLeft = CanGoLeft(y, x);
+                var canGoRight = CanGoRight(y, x);
+                var canGoUp = CanGoUp(y, x);
+                var canGoDown = CanGoDown(y, x);
+                var joinLeft = canGoLeft && JoinLeft(y, x);
+                var joinRight = canGoRight && JoinRight(y, x);
+                var joinUp = canGoUp && JoinUp(y, x);
+                var joinDown = canGoDown && JoinDown(y, x);
+
+                if ((!canGoUp && !canGoDown) || (joinLeft && joinRight))
+                {
+                    grid[y][x] = '-';
+
+                    scan = true;
+                }
+                else if ((!canGoLeft && !canGoRight) || (joinUp && joinDown))
+                {
+                    grid[y][x] = '|';
+
+                    scan = true;
+                }
+                else if ((!canGoUp && !canGoLeft) || (joinDown && joinRight))
                 {
                     grid[y][x] = 'F';
+
+                    scan = true;
                 }
-                else if (!CanGoRight(y, x))
+                else if ((!canGoUp && !canGoRight) || (joinDown && joinLeft))
                 {
                     grid[y][x] = '7';
+
+                    scan = true;
                 }
-            }
-            else if (!CanGoDown(y, x))
-            {
-                if (!CanGoLeft(y, x))
+                else if ((!canGoDown && !canGoLeft) || (joinUp && joinRight))
                 {
                     grid[y][x] = 'L';
+
+                    scan = true;
                 }
-                else if (!CanGoRight(y, x))
+                else if ((!canGoDown && !canGoRight) || (joinUp && joinLeft))
                 {
                     grid[y][x] = 'J';
+
+                    scan = true;
                 }
             }
         }
     }
 }
+while (scan);
 
 for (var y = 0; y < grid.Length; y++)
 {
@@ -160,4 +191,24 @@ bool CanGoRight(int y, int x)
     }
 
     return true;
+}
+
+bool JoinLeft(int y, int x)
+{
+    return new[] { '-', 'F', 'L' }.Contains(grid[y][x - 1]);
+}
+
+bool JoinRight(int y, int x)
+{
+    return new[] { '-', 'J', '7' }.Contains(grid[y][x + 1]);
+}
+
+bool JoinUp(int y, int x)
+{
+    return new[] { '|', 'F', '7' }.Contains(grid[y - 1][x]);
+}
+
+bool JoinDown(int y, int x)
+{
+    return new[] { '|', 'J', 'L' }.Contains(grid[y + 1][x]);
 }
